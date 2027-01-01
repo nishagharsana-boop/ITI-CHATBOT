@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College AI Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .chat-container {
+            width: 420px;
+            max-width: 95%;
+            background: lch(100% 0.01 296.81 / 0.397);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px oklab(0% 0 0 / 0.486);
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            overflow: hidden;
+        }
+        .chat-header {
+            background: #1a73e8;
+            color: lab(100% 0.01 -0.01 / 0.089);
+            padding: 16px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .chat-box {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message {
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 80%;
+            line-height: 1.4;
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+        .user-message {
+            background: #1a73e8;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+        .bot-message {
+            background: #e9ecef;
+            color: #222;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+        .input-area {
+            display: flex;
+            border-top: 1px solid #ddd;
+            padding: 10px;
+            background: #fff;
+            gap: 8px;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 16px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #1557b0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">कॉलेज AI हेल्पडेस्क चैटबॉट</div>
+    <div class="chat-box" id="chatBox">
+        <div class="message bot-message">नमस्ते! मैं आपका कॉलेज AI सहायक हूँ। आप मुझसे क्या पूछना चाहते हैं?</div>
+    </div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="अपना सवाल यहाँ लिखें..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()">भेजें</button>
+    </div>
+</div>
+
+<script>
+    function speakText(jawab) {
+    // जवाब में से * और # जैसे फालतू चिह्न हटाएं
+    let saafJawab = jawab.replace(/[]/g, '');
+
+    // ब्राउज़र को हिंदी में बोलने का आदेश दें
+    let bolna = new SpeechSynthesisUtterance(saafJawab);
+    bolna.lang = "hi-IN"; 
+    window.speechSynthesis.speak(bolna);
+}
+
+    function handleKeyPress(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    }
+
+    async function sendMessage() {
+        const inputField = document.getElementById("userInput");
+        const chatBox = document.getElementById("chatBox");
+        const message = inputField.value.trim();
+
+        if (!message) return;
+
+        // यूज़र का मैसेज दिखाएं
+        const userDiv = document.createElement("div");
+        userDiv.className = "message user-message";
+        userDiv.textContent = message;
+        chatBox.appendChild(userDiv);
+
+        inputField.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // लोडिंग मैसेज दिखाएं
+        const botDiv = document.createElement("div");
+        botDiv.className = "message bot-message";
+        botDiv.textContent = "सोच रहा हूँ...";
+        chatBox.appendChild(botDiv);
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+            const response = await fetch("/ask", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: message })
+            });
+
+            const data = await response.json();
+            botDiv.textContent = data.reply || data.response || "कोई जवाब नहीं मिला।";
+        } catch (error) {
+            botDiv.textContent = "सर्वर से जुड़ने में समस्या आ रही है। कृपया app.py चेक करें।";
+        }
+
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
