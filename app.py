@@ -1,10 +1,10 @@
 import os
 from flask import Flask, render_template, request, jsonify
 from google import genai
-from google.genai import types
 
 app = Flask(__name__)
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+
 
 # Government ITI अनूपगढ़ की सटीक जानकारी (Knowledge Base)
 ITI_INFO = """
