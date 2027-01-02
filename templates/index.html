@@ -88,7 +88,7 @@
                     body: JSON.stringify({ message: text })
                 });
                 const data = await response.json();
-                const replyText = data.reply || "कोई जवाब नहीं मिला।";
+                const botReply = data.response || "कोई जवाब नहीं मिला।";
                 loadingMsg.innerText = replyText;
                 speakText(replyText);
             } catch (error) {
