@@ -53,8 +53,9 @@ def chat():
     user_message = request.json.get("message")
     
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite"
-        contents=user_message,
+    model="gemini-3.5-flash-lite",
+    contents=user_message,
+
         config=types.GenerateContentConfig(
             system_instruction=ITI_INFO,
             temperature=0.2
